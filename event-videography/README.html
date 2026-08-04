@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>活动摄像工作流 · Event Videography Workflow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #20242f;
+    --border: #2a2d3a;
+    --accent1: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffd93d;
+    --accent5: #4ecdc4;
+    --text: #e8eaf0;
+    --muted: #7c8192;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Noto Sans SC', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 32px 16px 80px;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(108,99,255,0.18) 0%, transparent 70%);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .hero .badge {
+    display: inline-block;
+    background: rgba(108,99,255,0.2);
+    border: 1px solid rgba(108,99,255,0.5);
+    color: #a89fff;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, #a89fff 50%, #00d4aa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hero .sub {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+
+  /* Phase headers */
+  .phase {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 48px 0 20px;
+  }
+  .phase-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .p1 { background: rgba(108,99,255,0.25); color: #a89fff; }
+  .p2 { background: rgba(0,212,170,0.2); color: #00d4aa; }
+  .p3 { background: rgba(255,107,107,0.2); color: #ff6b6b; }
+  .p4 { background: rgba(255,217,61,0.2); color: #ffd93d; }
+  .phase-title { font-size: 22px; font-weight: 700; }
+  .phase-title span { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+
+  /* Cards grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: rgba(108,99,255,0.4); transform: translateY(-2px); }
+  .card-icon { font-size: 32px; margin-bottom: 12px; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .card .en { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .card ul { list-style: none; }
+  .card ul li { font-size: 13px; color: #b0b5c8; padding: 3px 0; }
+  .card ul li::before { content: '→ '; color: var(--accent1); }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 8px 0 16px;
+    scrollbar-width: thin;
+  }
+  .flow-step {
+    flex-shrink: 0;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .flow-step .icon { font-size: 28px; margin-bottom: 6px; }
+  .flow-step .label { font-size: 12px; font-weight: 600; color: var(--text); }
+  .flow-step .label-en { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .flow-arrow {
+    color: var(--accent1);
+    font-size: 20px;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* Param table */
+  .param-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .param-table th {
+    background: rgba(108,99,255,0.15);
+    color: #a89fff;
+    font-weight: 600;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .param-table td {
+    padding: 9px 14px;
+    border-top: 1px solid var(--border);
+    color: #b0b5c8;
+  }
+  .param-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .val { color: var(--accent2); font-weight: 600; font-family: monospace; }
+
+  /* Folder tree */
+  .tree {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 2;
+  }
+  .tree .folder { color: #ffd93d; }
+  .tree .file { color: #b0b5c8; }
+  .tree .comment { color: var(--muted); font-style: italic; }
+
+  /* Tool chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #c0bcff;
+    font-weight: 500;
+  }
+  .chip.green { background: rgba(0,212,170,0.1); border-color: rgba(0,212,170,0.3); color: #00d4aa; }
+  .chip.yellow { background: rgba(255,217,61,0.1); border-color: rgba(255,217,61,0.3); color: #ffd93d; }
+  .chip.red { background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.3); color: #ff6b6b; }
+
+  /* Cloud cards */
+  .cloud-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .cloud-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .cloud-card .logo { font-size: 40px; margin-bottom: 10px; }
+  .cloud-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .cloud-card p { font-size: 11px; color: var(--muted); }
+  .cloud-card .cmd {
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    margin-top: 10px;
+    text-align: left;
+    word-break: break-all;
+  }
+
+  /* AI section */
+  .ai-flow {
+    background: linear-gradient(135deg, rgba(108,99,255,0.1) 0%, rgba(0,212,170,0.05) 100%);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .ai-steps { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+  .ai-step {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .ai-step .num {
+    width: 28px; height: 28px;
+    background: rgba(108,99,255,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+    color: #a89fff;
+    flex-shrink: 0;
+  }
+  .ai-step .text { font-size: 13px; }
+  .ai-step .text strong { color: var(--text); display: block; margin-bottom: 2px; }
+  .ai-step .text span { color: var(--muted); font-size: 12px; }
+
+  /* Section divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 48px 0;
+  }
+
+  /* Checklist */
+  .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .check-item .box {
+    width: 18px; height: 18px;
+    border: 2px solid var(--muted);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .check-item .text { color: #b0b5c8; }
+  .check-item .text .en { display: block; font-size: 11px; color: var(--muted); }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">Canon EOS 70D · MOV + CR2</div>
+  <h1>活动摄像工作流<br>Event Videography Workflow</h1>
+  <div class="sub">演出 · 婚礼 · 企业活动 &nbsp;|&nbsp; Performance · Wedding · Corporate</div>
+</div>
+
+<div class="container">
+
+  <!-- OVERVIEW FLOW -->
+  <div class="phase">
+    <div class="phase-num p1">⚡</div>
+    <div class="phase-title">总览 Overview<span>四个阶段 · Four Phases</span></div>
+  </div>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="icon">🔍</div>
+      <div class="label">前期准备</div>
+      <div class="label-en">Pre-shoot</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🎬</div>
+      <div class="label">现场拍摄</div>
+      <div class="label-en">On-site</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">✂️</div>
+      <div class="label">视频筛选</div>
+      <div class="label-en">Video Cull</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🎞</div>
+      <div class="label">视频裁剪</div>
+      <div class="label-en">Video Clip</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🖼</div>
+      <div class="label">照片修图</div>
+      <div class="label-en">Retouch</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">📐</div>
+      <div class="label">照片裁剪</div>
+      <div class="label-en">Crop</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">☁️</div>
+      <div class="label">云盘交付</div>
+      <div class="label-en">Delivery</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PHASE 1: PRE-SHOOT -->
+  <div class="phase">
+    <div class="phase-num p1">1</div>
+    <div class="phase-title">前期准备 Pre-shoot<span>场地勘察 · 试拍 · 参数确认</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon">🔦</div>
+      <h3>室内舞台 · Indoor Stage</h3>
+      <div class="en">Tracking light / Low light</div>
+      <table class="param-table" style="margin-top:8px">
+        <tr><td>快门 Shutter</td><td class="val">1/50s</td></tr>
+        <tr><td>ISO</td><td class="val">800–3200</td></tr>
+        <tr><td>光圈 Aperture</td><td class="val">f/2.8</td></tr>
+        <tr><td>对焦 Focus</td><td class="val">AI Servo</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-icon">☀️</div>
+      <h3>室外白天 · Outdoor Day</h3>
+      <div class="en">Bright / Sunny</div>
+      <table class="param-table" style="margin-top:8px">
+        <tr><td>快门 Shutter</td><td class="val">1/100–200s</td></tr>
+        <tr><td>ISO</td><td class="val">100–400</td></tr>
+        <tr><td>光圈 Aperture</td><td class="val">f/5.6–8</td></tr>
+        <tr><td>配件 Gear</td><td class="val">ND Filter</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌅</div>
+      <h3>黄金时段 · Golden Hour</h3>
+      <div class="en">Dusk / Warm light</div>
+      <table class="param-table" style="margin-top:8px">
+        <tr><td>快门 Shutter</td><td class="val">1/50s</td></tr>
+        <tr><td>ISO</td><td class="val">400–1600</td></tr>
+        <tr><td>光圈 Aperture</td><td class="val">f/2.8–4</td></tr>
+        <tr><td>白平衡 WB</td><td class="val">Cloudy 6000K</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PHASE 2: ON-SITE -->
+  <div class="phase">
+    <div class="phase-num p2">2</div>
+    <div class="phase-title">现场拍摄 On-site<span>目录结构 · 多机位规范</span></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div>
+      <div class="tree">
+        <div><span class="folder">📁 2707/</span> <span class="comment">← 活动日期 Event Date</span></div>
+        <div>&nbsp;&nbsp;<span class="folder">📁 video/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="folder">📁 raw/</span> <span class="comment">← 原始素材 RAW footage</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="folder">📁 cut/</span> <span class="comment">← 裁剪输出 Edited clips</span></div>
+        <div>&nbsp;&nbsp;<span class="folder">📁 photos/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="folder">📁 camera01/</span> <span class="comment">← CR2 + JPG</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="folder">📁 camera02/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="folder">📁 retouch/</span> <span class="comment">← 修图导出 Edited JPG</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="folder">📁 retouch_cropped/</span> <span class="comment">← 交付 Delivery</span></div>
+        <div>&nbsp;&nbsp;<span class="folder">📁 _trash/</span> <span class="comment">← 废片 Rejects (do not delete)</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📷</div>
+      <h3>多机位规范 · Multi-camera</h3>
+      <div class="en">Assignment & marking</div>
+      <ul style="margin-top:12px">
+        <li>camera01 = 舞台正面 Front</li>
+        <li>camera02 = 侧面 Side angle</li>
+        <li>重要时刻打标 Mark key moments (SET key)</li>
+        <li>&gt;2h 拍摄备用电池 Spare battery</li>
+        <li>⚠️ raw/ 永不直接修改 Never edit raw/</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PHASE 3: POST -->
+  <div class="phase">
+    <div class="phase-num p3">3</div>
+    <div class="phase-title">后期整理 Post-production<span>筛选 · 裁剪 · 修图</span></div>
+  </div>
+
+  <!-- Video workflow -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-icon">🎬</div>
+    <h3>视频处理流程 · Video Workflow</h3>
+    <div class="en">ffmpeg powered — no GUI needed</div>
+    <div class="flow" style="margin-top:16px; background:rgba(0,0,0,0.2); border-radius:10px; padding:16px">
+      <div class="flow-step" style="min-width:100px; background:rgba(108,99,255,0.1)">
+        <div class="icon">📋</div>
+        <div class="label" style="font-size:11px">列出素材</div>
+        <div class="label-en">List files</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="min-width:100px; background:rgba(108,99,255,0.1)">
+        <div class="icon">🖼</div>
+        <div class="label" style="font-size:11px">提取预览帧</div>
+        <div class="label-en">Extract frames</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="min-width:100px; background:rgba(108,99,255,0.1)">
+        <div class="icon">🤖</div>
+        <div class="label" style="font-size:11px">AI 审阅</div>
+        <div class="label-en">AI review</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="min-width:100px; background:rgba(255,107,107,0.1)">
+        <div class="icon">🗑</div>
+        <div class="label" style="font-size:11px">废片 → _trash</div>
+        <div class="label-en">Rejects</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="min-width:100px; background:rgba(0,212,170,0.1)">
+        <div class="icon">✂️</div>
+        <div class="label" style="font-size:11px">裁剪片段</div>
+        <div class="label-en">Clip → cut/</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="min-width:100px; background:rgba(0,212,170,0.1)">
+        <div class="icon">✅</div>
+        <div class="label" style="font-size:11px">首尾验证</div>
+        <div class="label-en">Verify</div>
+      </div>
+    </div>
+    <div class="chips" style="margin-top:16px">
+      <span class="chip">ffmpeg -c copy 无损</span>
+      <span class="chip">-ss 开始 / -to 结束</span>
+      <span class="chip green">fps=1 预览帧</span>
+      <span class="chip yellow">carousel 报告</span>
+    </div>
+  </div>
+
+  <!-- Photo retouching AI flow -->
+  <div class="ai-flow" style="margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:32px">🤖</span>
+      <div>
+        <h3 style="font-size:16px;font-weight:700">AI 修图联动 · AI-driven Retouching</h3>
+        <div style="font-size:12px;color:var(--muted)">无需一直开着 Darktable GUI · No GUI required for batch</div>
+      </div>
+    </div>
+    <div class="ai-steps">
+      <div class="ai-step">
+        <div class="num">1</div>
+        <div class="text">
+          <strong>描述风格 · Describe style</strong>
+          <span>「暖调 +0.3EV 自然饱和」→ AI 编码参数 hex</span>
+        </div>
+      </div>
+      <div class="ai-step">
+        <div class="num">2</div>
+        <div class="text">
+          <strong>写入数据库 · Inject to DB</strong>
+          <span>sqlite3 → darktable data.db → 样式名注册</span>
+        </div>
+      </div>
+      <div class="ai-step">
+        <div class="num">3</div>
+        <div class="text">
+          <strong>批量应用 · Batch apply</strong>
+          <span>darktable-cli --style "样式名" → 整批照片导出</span>
+        </div>
+      </div>
+      <div class="ai-step">
+        <div class="num">4</div>
+        <div class="text">
+          <strong>效果验证 · Review output</strong>
+          <span>AI view_file 检查 → 参数微调 → 重新批量</span>
+        </div>
+      </div>
+    </div>
+    <div class="chips" style="margin-top:16px">
+      <span class="chip">darktable-cli ✅</span>
+      <span class="chip green">ImageMagick ✅</span>
+      <span class="chip yellow">sqlite3 ✅</span>
+      <span class="chip">exposure · filmicrgb · colorbalancergb</span>
+    </div>
+  </div>
+
+  <!-- Darktable key params -->
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-icon">⚙️</div>
+      <h3>关键调色参数 · Key Parameters</h3>
+      <div class="en">Darktable / Lightroom</div>
+      <table class="param-table" style="margin-top:12px">
+        <tr><th colspan="2">基础明暗 · Exposure</th></tr>
+        <tr><td>曝光 Exposure</td><td class="val">+0.20 ~ +0.40</td></tr>
+        <tr><td>高光 Highlights</td><td class="val">-45 ~ -65</td></tr>
+        <tr><td>阴影 Shadows</td><td class="val">+50 ~ +70</td></tr>
+        <tr><td>黑场 Blacks</td><td class="val">-5 ~ -12</td></tr>
+        <tr><th colspan="2">通透感 · Clarity</th></tr>
+        <tr><td>清晰度 Clarity</td><td class="val">+5 ~ +10</td></tr>
+        <tr><td>去朦胧 Dehaze</td><td class="val">+2 ~ +5</td></tr>
+        <tr><td>自然饱和度 Vibrance</td><td class="val">+8 ~ +15</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎭</div>
+      <h3>蒙版速查 · Mask Quick Ref</h3>
+      <div class="en">Local adjustments</div>
+      <table class="param-table" style="margin-top:12px">
+        <tr><th>区域</th><th>操作</th></tr>
+        <tr><td>天空 Sky</td><td class="val">graduated density ↑</td></tr>
+        <tr><td>前景 Foreground</td><td class="val">渐变 +0.5EV 阴影+40</td></tr>
+        <tr><td>树木 Trees</td><td class="val">画笔 + 降噪+20</td></tr>
+        <tr><td>人物 People</td><td class="val">画笔 偏暖 +0.3EV</td></tr>
+        <tr><td>旋转 Rotate</td><td class="val">rotate and perspective</td></tr>
+        <tr><td>裁剪 Crop</td><td class="val">crop module</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PHASE 4: DELIVERY -->
+  <div class="phase">
+    <div class="phase-num p4">4</div>
+    <div class="phase-title">云盘交付 Cloud Delivery<span>打包 · 上传 · 共享</span></div>
+  </div>
+
+  <div class="cloud-grid">
+    <div class="cloud-card">
+      <div class="logo">🔵</div>
+      <h4>百度网盘</h4>
+      <p>BaiduPCS-Go CLI<br>国内首选 · CN preferred<br>单文件限 4GB</p>
+      <div class="cmd">BaiduPCS-Go upload "2707" /素材/</div>
+    </div>
+    <div class="cloud-card">
+      <div class="logo">🟠</div>
+      <h4>阿里云盘</h4>
+      <p>WebDAV 挂载<br>高速上传<br>挂载为本地盘</p>
+      <div class="cmd">Copy-Item "2707" "Z:\素材\" -Recurse</div>
+    </div>
+    <div class="cloud-card">
+      <div class="logo">🟢</div>
+      <h4>Google Drive</h4>
+      <p>rclone CLI<br>国际客户首选<br>15GB 免费</p>
+      <div class="cmd">rclone copy "2707" "gdrive:素材/" --progress</div>
+    </div>
+    <div class="cloud-card">
+      <div class="logo">🌐</div>
+      <h4>浏览器手动</h4>
+      <p>任意云盘通用<br>Manual upload<br>Any cloud</p>
+      <div class="cmd">video/cut/ → retouch_cropped/ → raw/ (可选)</div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px">
+    <div class="checklist">
+      <div class="check-item"><div class="box"></div><div class="text">废片已移入 _trash<span class="en">Rejects in _trash</span></div></div>
+      <div class="check-item"><div class="box"></div><div class="text">视频裁剪完成，首尾验证<span class="en">Clips cut & verified</span></div></div>
+      <div class="check-item"><div class="box"></div><div class="text">照片按 camera0X_imgN 命名<span class="en">Photos renamed</span></div></div>
+      <div class="check-item"><div class="box"></div><div class="text">修图样式已批量应用<span class="en">Style applied to batch</span></div></div>
+      <div class="check-item"><div class="box"></div><div class="text">照片裁剪输出到 retouch_cropped<span class="en">Cropped to folder</span></div></div>
+      <div class="check-item"><div class="box"></div><div class="text">共享链接已发给客户<span class="en">Link sent to client</span></div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- TOOLS -->
+  <div class="phase">
+    <div class="phase-num" style="background:rgba(78,205,196,0.2);color:#4ecdc4">🛠</div>
+    <div class="phase-title">本机工具 · Installed Tools<span>全部已就绪 · All ready</span></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3>ffmpeg</h3>
+      <div class="en">Video processing</div>
+      <ul><li>预览帧提取</li><li>无损裁剪</li><li>照片批量处理</li></ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">🖼</div>
+      <h3>ImageMagick 7.1.2</h3>
+      <div class="en">Image batch editing</div>
+      <ul><li>批量曝光/色调</li><li>裁剪 + 缩放</li><li>水印 / 格式转换</li></ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎨</div>
+      <h3>darktable 5.6.0</h3>
+      <div class="en">RAW processing</div>
+      <ul><li>GUI 精调 CR2</li><li>darktable-cli 批量</li><li>AI 生成 dtstyle</li></ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗄</div>
+      <h3>sqlite3</h3>
+      <div class="en">DB injection</div>
+      <ul><li>写入样式到 data.db</li><li>Rating 字段查询</li><li>winget 已安装</li></ul>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  线下活动摄像工作流 · Event Videography Workflow &nbsp;|&nbsp;
+  Canon EOS 70D · ffmpeg · darktable · ImageMagick &nbsp;|&nbsp;
+  <a href="SKILL.md" style="color:#6c63ff">SKILL.md 完整文档</a>
+</footer>
+
+</body>
+</html>
